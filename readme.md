@@ -1,252 +1,209 @@
-# Invoice Chatbot with LLM Integration
+# Complete Invoice Chatbot
 
-A sophisticated chatbot that can read invoices and answer questions using Large Language Models (LLM). The system supports both OpenAI GPT integration for natural language responses and rule-based fallback processing.
+A well-organized project that can parse invoices from PDF/images AND chat with them using LLM.
 
 ## Features
 
-- **LLM Integration**: Natural language processing with OpenAI GPT-3.5/4
-- **Invoice Parsing**: Extract data from PDF and image invoices using OCR
-- **Conversational AI**: Natural, context-aware responses to invoice queries
-- **Fallback System**: Rule-based responses when LLM is unavailable
-- **Interactive CLI**: Easy-to-use command line interface
-- **Sample Data**: Includes sample invoices for testing
-
-## Installation
-
-1. **Clone or download** this project to your local machine.
-
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Install Tesseract OCR** (required for image processing):
-   - **Windows**: Download from https://github.com/UB-Mannheim/tesseract/wiki
-   - **macOS**: `brew install tesseract`
-   - **Linux**: `sudo apt-get install tesseract-ocr`
+- **📄 Parse invoices** from PDF files and images (PNG, JPG, etc.)
+- **🔍 Extract data** like vendor, invoice number, date, due date, total
+- **💬 Chat with invoices** using natural language questions
+- **🤖 LLM integration** with OpenAI, Anthropic, and other providers
+- **💾 Save/load** invoice data to/from JSON files
+- **📁 Batch processing** of multiple invoice files
 
 ## Quick Start
 
-### Setting Up LLM Integration (Recommended)
-
-1. **Get an OpenAI API key**:
-   ```
-   Visit: https://platform.openai.com/api-keys
-   Create a new API key (starts with 'sk-...')
-   ```
-
-2. **Configure environment**:
+1. **Install dependencies**:
    ```bash
-   # Copy the example environment file
-   cp .env.example .env
-   
-   # Edit .env and add your API key
-   OPENAI_API_KEY=your_actual_api_key_here
+   pip install -r config/requirements.txt
    ```
 
-### Running the LLM-Powered Chatbot
+2. **Set up API key**:
+   ```bash
+   cp config/.env.example .env
+   # Edit .env and add your OpenAI API key
+   ```
 
+3. **Run the chatbot**:
+   ```bash
+   # Basic usage with sample data
+   python main.py
+   
+   # Parse a single invoice file
+   python main.py --parse-file invoice.pdf
+   
+   # Parse all invoices from a directory
+   python main.py --parse-dir invoices/
+   ```
+
+## Parsing Invoices
+
+The script can parse invoices from PDF files and images:
+
+### Interactive Commands
 ```bash
-python llm_chatbot_invoice.py
+# In the chatbot, use these commands:
+parse invoice.pdf              # Parse a PDF file
+parse invoice.png              # Parse an image file  
+parse-dir invoices/            # Parse all files in directory
+summary                        # Show all loaded invoices
+save                          # Save invoices to JSON
 ```
 
-This will start an intelligent chatbot that uses GPT for natural language responses.
+### Supported File Types
+- **PDF files**: `.pdf`
+- **Image files**: `.png`, `.jpg`, `.jpeg`, `.tiff`, `.bmp`
 
-### Running the Basic Chatbot (Fallback)
+### Extracted Fields
+- Vendor name
+- Invoice number  
+- Invoice date
+- Due date
+- Total amount
 
+## 🤖 LLM Providers
+
+The chatbot supports multiple LLM providers:
+
+### **Cloud Providers:**
+- **OpenAI** - GPT-4, GPT-3.5-turbo (recommended)
+- **Anthropic** - Claude-3 Sonnet, Haiku  
+- **Google Gemini** - Gemini Pro, Gemini Pro Vision
+- **Mistral AI** - Mistral Medium, Small, Tiny
+- **Cohere** - Command, Command Light
+
+### **Local Providers:**
+- **Ollama** - Llama2, Mistral, CodeLlama (runs locally)
+
+### **Provider Management:**
 ```bash
-python chatbot_invoice.py
+# Check provider status
+providers
+
+# Switch providers during chat
+switch gemini
+switch anthropic
+switch ollama
+
+# Install additional providers
+python install_providers.py
 ```
 
-This runs the rule-based chatbot without LLM integration.
+### **Starting with Different Providers:**
+```bash
+python main.py                    # Auto-detect provider
+python main.py --provider gemini  # Use Google Gemini
+python main.py --provider ollama  # Use local Ollama
+```
 
-### Example Questions and LLM Responses
+## Example Usage
+
+The chatbot comes with 3 sample invoices and can answer questions like:
 
 **Q: How many invoices are due in the next 7 days?**
 ```
-🤖 LLM: Based on the current date, 2 invoices are due in the next 7 days. 
-The Amazon invoice for $2,450.00 is due on September 5, 2025, and the 
-Microsoft invoice for $3,100.00 is due on September 10, 2025. You should 
-prioritize these payments to avoid any late fees.
+A: 2 invoices are due in the next 7 days:
+• Amazon (due September 5, 2025, $2,450.00)
+• Microsoft (due September 10, 2025, $3,100.00)
 ```
 
-**Q: What's the total amount from Amazon?**
+**Q: What is the total value of the invoice from Amazon?**
 ```
-🤖 LLM: The total value of the invoice from Amazon is $2,450.00. This invoice 
-(INV-0012) is for AWS Cloud Services including EC2, S3, and Data Transfer, 
-and it's due on September 5, 2025.
-```
-
-**Q: Which vendors have high-value invoices?**
-```
-🤖 LLM: Looking at your invoices, Microsoft has the highest-value invoice at 
-$3,100.00 for Azure Services and Office 365 Licenses, followed by Amazon at 
-$2,450.00 for AWS Cloud Services. Both of these are over $2,000 and should 
-be considered high-value invoices requiring priority attention.
+A: The total value of the invoice from Amazon is $2,450.00. This invoice 
+(INV-0012) is for AWS Cloud Services and is due on September 5, 2025.
 ```
 
-**Q: What invoices should I prioritize paying first?**
+**Q: List all vendors with invoices > $2000**
 ```
-🤖 LLM: I recommend prioritizing in this order: 
-1. Amazon ($2,450.00) - due September 5, 2025 (most urgent)
-2. Microsoft ($3,100.00) - due September 10, 2025 (highest amount)
-3. Google ($1,850.00) - due September 15, 2025 (lowest priority)
-
-The Amazon invoice should be your top priority since it's due soonest.
-```
-
-## Advanced Features
-
-### Parsing Invoice Files
-
-You can also parse invoices from PDF or image files:
-
-```bash
-python invoice_parser.py
-```
-
-This will demonstrate parsing sample invoice text and extracting structured data.
-
-### Adding Your Own Invoices
-
-1. **JSON Format**: Edit `sample_invoices.json` to add more invoices:
-   ```json
-   [
-     {
-       "vendor": "Your Vendor",
-       "invoice_number": "INV-001",
-       "invoice_date": "2025-09-01",
-       "due_date": "2025-09-30",
-       "total": 1500.00
-     }
-   ]
-   ```
-
-2. **PDF/Image Files**: Place your invoice files in the project directory and use the parser:
-   ```python
-   from invoice_parser import InvoiceParser
-   
-   parser = InvoiceParser()
-   invoice_data = parser.parse_invoice_file("your_invoice.pdf")
-   print(invoice_data)
-   ```
-
-## Project Structure
-
-```
-├── llm_chatbot_invoice.py      # Main LLM-powered chatbot script
-├── chatbot_invoice.py          # Basic rule-based chatbot
-├── invoice_parser.py           # Advanced parser for PDF/images
-├── invoice_chatbot_demo.ipynb  # Interactive Jupyter notebook
-├── sample_invoices.json        # Sample invoice data
-├── test_llm_chatbot.py         # Test script for LLM chatbot
-├── test_chatbot.py             # Test script for basic chatbot
-├── .env.example                # Environment variables template
-├── requirements.txt            # Python dependencies
-└── README.md                   # This file
+A: Vendors with invoices above $2,000.00:
+• Amazon ($2,450.00)
+• Microsoft ($3,100.00)
 ```
 
 ## Sample Data
 
 The system includes three sample invoices:
 
-1. **Amazon** - INV-0012 - $2,450.00 (due Sept 5, 2025)
-2. **Microsoft** - INV-0043 - $3,100.00 (due Sept 10, 2025)
-3. **Google** - INV-0087 - $1,850.00 (due Sept 15, 2025)
+| Vendor | Invoice # | Amount | Due Date |
+|--------|-----------|--------|----------|
+| Amazon | INV-0012 | $2,450.00 | Sept 5, 2025 |
+| Microsoft | INV-0043 | $3,100.00 | Sept 10, 2025 |
+| Google | INV-0087 | $1,850.00 | Sept 15, 2025 |
+
+## Project Structure
+
+```
+├── main.py                     # 🚀 Main entry point - run this file
+├── src/                        # Source code modules
+│   ├── __init__.py
+│   ├── invoice_chatbot.py      # Main chatbot logic
+│   ├── invoice_parser.py       # PDF/image parsing
+│   └── llm_provider.py         # LLM integration
+├── config/                     # Configuration files
+│   ├── requirements.txt        # Python dependencies
+│   └── .env.example           # Environment variables template
+├── docs/                       # Documentation
+│   ├── DELIVERABLES.md        # Project deliverables
+│   └── invoice_chatbot_demo.ipynb  # Jupyter demo
+├── sample_invoices/           # Sample invoice files (created when needed)
+├── invoices.json              # Parsed invoice data (created automatically)
+└── README.md                  # This file
+```
+
+## Adding Your Own Invoices
+
+Edit `invoices.json` to add more invoices, or use the parsing commands:
+
+```bash
+# Parse files interactively
+python main.py
+> parse invoice.pdf
+> parse-dir invoices/
+
+# Or via command line
+python main.py --parse-file invoice.pdf
+python main.py --parse-dir invoices/
+```
 
 ## Supported Query Types
 
-The LLM-powered chatbot can handle various types of natural language questions:
+- **Due dates**: "How many invoices are due in X days?"
+- **Vendor totals**: "What's the total from [vendor]?"
+- **Amount filtering**: "Which vendors have invoices over $X?"
+- **General info**: "Tell me about the [vendor] invoice"
+- **Prioritization**: "Which invoice should I pay first?"
 
-1. **Due Date Queries**:
-   - "How many invoices are due in the next X days?"
-   - "What invoices should I pay first?"
-   - "Which invoices are overdue?"
+## Requirements
 
-2. **Vendor Queries**:
-   - "What's the total from [vendor]?"
-   - "Tell me about the [vendor] invoice"
-   - "Which vendor has the highest invoice?"
+- Python 3.7+
+- OpenAI API key (or Anthropic API key)
+- Internet connection for LLM API calls
 
-3. **Amount Queries**:
-   - "Which vendors have invoices over $X?"
-   - "What's our total outstanding amount?"
-   - "Show me high-value invoices"
+## Project Structure
 
-4. **General Queries**:
-   - "List all invoices"
-   - "Give me a summary of all payments"
-   - "What's the status of our invoices?"
-
-5. **Conversational Queries**:
-   - "Which invoice should I prioritize?"
-   - "Help me understand my payment obligations"
-   - "What's the most urgent invoice?"
-
-## Technical Details
-
-### Dependencies
-
-- **openai**: GPT model integration for natural language processing
-- **python-dotenv**: Environment variable management for API keys
-- **opencv-python**: Image processing for OCR
-- **pytesseract**: OCR text extraction from images
-- **Pillow**: Image manipulation
-- **PyPDF2**: PDF text extraction
-- **python-dateutil**: Date parsing and manipulation
-
-### Invoice Data Format
-
-```json
-{
-  "vendor": "string",
-  "invoice_number": "string",
-  "invoice_date": "YYYY-MM-DD",
-  "due_date": "YYYY-MM-DD",
-  "total": float
-}
+```
+├── invoice_chatbot.py          # Main chatbot script
+├── invoice_parser.py           # Invoice parsing utilities
+├── invoice_chatbot_demo.ipynb  # Jupyter notebook demo
+├── sample_invoices.json        # Sample invoice data
+├── .env.example                # Environment variables template
+├── requirements.txt            # Python dependencies
+└── README.md                   # This file
 ```
 
-### OCR and PDF Parsing
+## API Keys
 
-The system can extract text from:
-- PDF files using PyPDF2
-- Images (PNG, JPG, TIFF, BMP) using Tesseract OCR
-- Supports various invoice layouts and formats
+Get your API key from one of these providers:
 
-## Limitations
+- **OpenAI**: https://platform.openai.com/api-keys
+- **Anthropic**: https://console.anthropic.com/
 
-1. **OCR Accuracy**: Text extraction from images depends on image quality
-2. **Layout Variations**: Parser works best with standard invoice layouts
-3. **Language**: Currently supports English invoices only
-4. **Memory**: No persistent conversation memory between sessions
-
-## Future Enhancements
-
-- Integration with LLM APIs (OpenAI, etc.) for more complex queries
-- Support for multiple languages
-- Database storage for large invoice datasets
-- Web interface
-- Automatic vendor recognition
-- Invoice validation and duplicate detection
+The chatbot will automatically detect which provider to use based on your API key.
 
 ## Troubleshooting
 
-### Common Issues
+**No LLM provider available**: Make sure you've set either `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in your `.env` file.
 
-1. **Tesseract not found**: Make sure Tesseract OCR is installed and in your PATH
-2. **Poor OCR results**: Try improving image quality or resolution
-3. **Date parsing errors**: Check that dates are in supported formats
-4. **Import errors**: Ensure all dependencies are installed with `pip install -r requirements.txt`
+**Import errors**: Run `pip install -r requirements.txt` to install all dependencies.
 
-### Getting Help
-
-If you encounter issues:
-1. Check that all dependencies are installed
-2. Verify file paths are correct
-3. Test with the provided sample data first
-4. Check the console output for error messages
-
-## License
-
-This project is provided as-is for educational and demonstration purposes.
+**API errors**: Check that your API key is valid and you have sufficient credits.

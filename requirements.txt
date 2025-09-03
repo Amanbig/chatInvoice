@@ -1,8 +1,20 @@
-opencv-python
-pytesseract
-Pillow
-PyPDF2
-openai
-python-dateutil
-requests
+# Core dependencies
+langchain
+langchain-openai
+langchain-anthropic
 python-dotenv
+
+# Optional LLM providers (install as needed)
+# langchain-google-genai     # For Google Gemini
+# langchain-mistralai        # For Mistral AI
+# langchain-community        # For Ollama, Cohere, and other providers
+
+# Invoice parsing dependencies
+PyPDF2
+Pillow
+
+# OCR dependencies (optional - for image parsing)
+# Use compatible versions to avoid NumPy conflicts
+opencv-python==4.8.1.78
+numpy<2
+pytesseract
